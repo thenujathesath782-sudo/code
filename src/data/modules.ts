@@ -1,0 +1,60 @@
+import { Module } from '../types';
+
+export const MODULES: Module[] = [
+  {
+    id: 'm1',
+    number: '01',
+    title: 'මූලික දැනුම',
+    englishSubtitle: 'Trading Foundations',
+    description: 'ට්‍රේඩින් කියන්නේ මොකක්ද, කොහෙද ට්‍රේඩ් කරන්නේ, Broker කෙනෙක් කියන්නේ කවුද, Buy / Sell සහ Spread ගැන මුල සිටම සරලව.',
+    levelLabel: 'කිසිම දෙයක් නොදන්නා අයට',
+  },
+  {
+    id: 'm2',
+    number: '02',
+    title: 'Platform සහ මූලික ගණිතය',
+    englishSubtitle: 'Orders, Pips & Leverage',
+    description: 'Pip, Lot Size, Leverage, Margin, Equity සහ Stop Loss / Take Profit වගේ හැම ට්‍රේඩ් එකකටම අත්‍යවශ්‍ය දේවල්.',
+    levelLabel: 'මූලික අවබෝධය',
+  },
+  {
+    id: 'm3',
+    number: '03',
+    title: 'Charts සහ Candlestick කියවීම',
+    englishSubtitle: 'Reading Price Action',
+    description: 'Chart වර්ග, Timeframes, එක Candlestick එකක් කියන කතාව සහ වැදගත් Candlestick රටා ප්‍රායෝගිකව හඳුනා ගමු.',
+    levelLabel: 'ප්‍රායෝගික විශ්ලේෂණය',
+  },
+  {
+    id: 'm4',
+    number: '04',
+    title: 'Technical Analysis',
+    englishSubtitle: 'Trends, Levels & Patterns',
+    description: 'Market Trend, Support & Resistance, Trendlines, Breakout vs Fakeout සහ ප්‍රධාන Chart Patterns ඇඳීම.',
+    levelLabel: 'මධ්‍යම මට්ටම',
+  },
+  {
+    id: 'm5',
+    number: '05',
+    title: 'Indicators සහ News',
+    englishSubtitle: 'Indicators & Fundamentals',
+    description: 'Moving Average (EMA/SMA), RSI, MACD, Volume සහ ලෝක ආර්ථික පුවත් මාකට් එකට බලපාන හැටි.',
+    levelLabel: 'මධ්‍යම මට්ටම',
+  },
+  {
+    id: 'm6',
+    number: '06',
+    title: 'Risk Management',
+    englishSubtitle: 'Protecting Your Capital',
+    description: '1%-2% රීතිය, Risk-to-Reward අනුපාතය, Lot Size ගණනය සහ ගිණුම විනාශ නොවී දිගු කාලයක් රැකගන්නා හැටි.',
+    levelLabel: 'වැදගත්ම අදියර',
+  },
+  {
+    id: 'm7',
+    number: '07',
+    title: 'Psychology සහ Trading Plan',
+    englishSubtitle: 'Mindset & Execution',
+    description: 'බය, ලෝභකම, FOMO පාලනය කරමින් තමන්ගේම Trading Style, Plan සහ Journal එකක් සකසා ගැනීම.',
+    levelLabel: 'පූර්ණ සූදානම',
+  },
+];

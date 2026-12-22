@@ -1,375 +1,280 @@
-import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  Check,
-  CheckCircle2,
-  Circle,
-  Lightbulb,
-  List,
-  NotebookPen,
-  XCircle,
-} from 'lucide-react';
-import { Course, Lesson, UserProgress } from '../types';
-import { CodePlayground } from './CodePlayground';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Lightbulb, ShieldCheck } from 'lucide-react';
+import { getModuleById, getNextLesson, getPrevLesson } from '../data/curriculum';
+import { Lesson } from '../types';
+import { InteractiveDiagram } from './InteractiveDiagram';
 
-interface LessonWorkspaceProps {
-  course: Course;
+interface Props {
   lesson: Lesson;
-  progress: UserProgress;
-  onBackToCourses: () => void;
+  isCompleted: boolean;
+  onBack: () => void;
   onSelectLesson: (lessonId: string) => void;
-  onToggleComplete: (lesson: Lesson) => void;
-  onSolveQuiz: (lesson: Lesson) => void;
-  onToggleBookmark: (lessonId: string) => void;
-  onUpdateNote: (lessonId: string, note: string) => void;
-  onSaveSnippet: (title: string, code: string) => void;
+  onToggleComplete: (lessonId: string) => void;
+  onRecordQuizScore: (lessonId: string, correct: boolean) => void;
+  onGoSimulator: () => void;
 }
 
-export function LessonWorkspace({
-  course,
+export const LessonWorkspace: React.FC<Props> = ({
   lesson,
-  progress,
-  onBackToCourses,
+  isCompleted,
+  onBack,
   onSelectLesson,
   onToggleComplete,
-  onSolveQuiz,
-  onToggleBookmark,
-  onUpdateNote,
-  onSaveSnippet,
-}: LessonWorkspaceProps) {
-  const [editorCode, setEditorCode] = useState(lesson.starterCode);
+  onRecordQuizScore,
+  onGoSimulator,
+}) => {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [showSolution, setShowSolution] = useState(false);
-  const [mobileListOpen, setMobileListOpen] = useState(false);
-
-  const lessonIdx = course.lessons.findIndex((l) => l.id === lesson.id);
-  const prevLesson = lessonIdx > 0 ? course.lessons[lessonIdx - 1] : null;
-  const nextLesson = lessonIdx < course.lessons.length - 1 ? course.lessons[lessonIdx + 1] : null;
-
-  const isCompleted = progress.completedLessons.includes(lesson.id);
-  const isQuizAlreadySolved = progress.solvedQuizzes.includes(lesson.id);
-  const isBookmarked = progress.bookmarkedLessons.includes(lesson.id);
-  const noteValue = progress.notes[lesson.id] || '';
+  const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    setEditorCode(lesson.starterCode);
     setSelectedOption(null);
-    setShowSolution(false);
-  }, [lesson.id, lesson.starterCode]);
+    setCheckedItems({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [lesson.id]);
 
-  const handleOptionClick = (idx: number) => {
-    setSelectedOption(idx);
-    if (idx === lesson.quiz.answerIndex && !isQuizAlreadySolved) {
-      onSolveQuiz(lesson);
-    }
+  const moduleInfo = getModuleById(lesson.moduleId);
+  const prevLesson = getPrevLesson(lesson.id);
+  const nextLesson = getNextLesson(lesson.id);
+
+  const handleAnswer = (index: number) => {
+    setSelectedOption(index);
+    onRecordQuizScore(lesson.id, index === lesson.quiz.correctIndex);
   };
 
-  const courseDoneCount = course.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
+  const isQuizCorrect = selectedOption === lesson.quiz.correctIndex;
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 sm:px-6 py-6 sm:py-8">
-      {/* Compact Workspace Breadcrumb Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={onBackToCourses}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer whitespace-nowrap"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>පාඨමාලා</span>
-          </button>
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">/</span>
-          <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
-            {course.title}
-          </h2>
-          <span className="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
-            · {courseDoneCount} / {course.lessons.length} සම්පූර්ණයි
+    <article className="max-w-4xl mx-auto px-5 sm:px-8 py-8 sm:py-10 space-y-8">
+      {/* Top breadcrumb */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          සියලු පාඩම් වෙත
+        </button>
+
+        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+          <span>{moduleInfo ? `${moduleInfo.number}. ${moduleInfo.title}` : ''}</span>
+          <span aria-hidden="true">·</span>
+          <span>පාඩම {lesson.order}</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock className="w-3.5 h-3.5" />
+            {lesson.durationMinutes} min
           </span>
         </div>
+      </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onToggleBookmark(lesson.id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer whitespace-nowrap ${
-              isBookmarked
-                ? 'border-amber-400/60 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+      {/* Lesson title */}
+      <header className="space-y-3">
+        <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+          {lesson.difficulty} මට්ටම · පියවරෙන් පියවර සරල පැහැදිලි කිරීම
+        </p>
+        <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white leading-tight">
+          {lesson.title}
+        </h1>
+        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+          {lesson.subtitle}
+        </p>
+      </header>
+
+      {/* Everyday Analogy box */}
+      <section className="rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/70 dark:bg-sky-950/20 p-5 space-y-2">
+        <div className="flex items-center gap-2 text-sm font-semibold text-sky-700 dark:text-sky-300">
+          <Lightbulb className="w-4 h-4 shrink-0" />
+          {lesson.analogyTitle}
+        </div>
+        <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+          {lesson.analogyBody}
+        </p>
+      </section>
+
+      {/* Interactive Diagram */}
+      {lesson.diagram && (
+        <section className="space-y-2">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            ප්‍රායෝගික රූප සටහන
+          </p>
+          <InteractiveDiagram type={lesson.diagram} />
+        </section>
+      )}
+
+      {/* Core Sections */}
+      <div className="space-y-8">
+        {lesson.sections.map((sec, idx) => (
+          <section key={idx} className="space-y-3">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">{sec.heading}</h2>
+            {sec.body.map((paragraph, pIdx) => (
+              <p key={pIdx} className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-[1.8]">
+                {paragraph}
+              </p>
+            ))}
+            {sec.points && (
+              <ul className="space-y-2.5 pt-1">
+                {sec.points.map((point, ptIdx) => (
+                  <li
+                    key={ptIdx}
+                    className="flex items-start gap-3 text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed"
+                  >
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+      </div>
+
+      {/* Golden Rule */}
+      <section className="rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/20 p-5 space-y-1.5">
+        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          මතක තබාගත යුතු රන් රීතිය
+        </div>
+        <p className="text-sm sm:text-base font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
+          {lesson.goldenRule}
+        </p>
+      </section>
+
+      {/* Key Terms */}
+      <section className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">මේ පාඩමේ වැදගත් වචන</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {lesson.keyTerms.map((item) => (
+            <div
+              key={item.term}
+              className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E]"
+            >
+              <p className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400">{item.term}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{item.meaning}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Self Checklist */}
+      <section className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white">මේ ටික ඔයාට පැහැදිලිද? (සලකුණු කරන්න)</h2>
+        <div className="space-y-2">
+          {lesson.checklist.map((item, idx) => (
+            <label
+              key={idx}
+              className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] cursor-pointer hover:border-emerald-400/60 transition-colors"
+            >
+              <input
+                type="checkbox"
+                checked={!!checkedItems[idx]}
+                onChange={(e) => setCheckedItems((prev) => ({ ...prev, [idx]: e.target.checked }))}
+                className="mt-1 accent-emerald-600 w-4 h-4 shrink-0"
+              />
+              <span className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">{item}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      {/* Quick Interactive Quiz */}
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] p-6 space-y-4">
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-sky-600 dark:text-sky-400">පුංචි පරීක්ෂණයක්</p>
+          <h2 className="text-lg font-bold text-slate-900 dark:text-white">{lesson.quiz.question}</h2>
+        </div>
+
+        <div className="space-y-2.5">
+          {lesson.quiz.options.map((opt, idx) => {
+            const chosen = selectedOption === idx;
+            const correct = idx === lesson.quiz.correctIndex;
+            let cls =
+              'border-slate-200 dark:border-slate-700 hover:border-emerald-500/60 text-slate-800 dark:text-slate-200';
+            if (selectedOption !== null) {
+              if (correct) {
+                cls = 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
+              } else if (chosen) {
+                cls = 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300';
+              }
+            }
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleAnswer(idx)}
+                className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors ${cls}`}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+
+        {selectedOption !== null && (
+          <div
+            className={`p-4 rounded-lg border text-sm leading-relaxed ${
+              isQuizCorrect
+                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
+                : 'border-amber-500/40 bg-amber-500/10 text-amber-900 dark:text-amber-200'
             }`}
           >
-            <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-current' : ''}`} aria-hidden="true" />
-            <span>{isBookmarked ? 'සුරැකි පාඩමක්' : 'සලකුණු කරන්න'}</span>
-          </button>
+            <strong className="font-semibold block mb-1">
+              {isQuizCorrect ? 'නිවැරදියි!' : 'නැවත බලන්න:'}
+            </strong>
+            {lesson.quiz.explanation}
+          </div>
+        )}
+      </section>
 
-          <button
-            type="button"
-            onClick={() => setMobileListOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
-          >
-            <List className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>පාඩම්</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Layout: Sidebar + Two-Zone Interactive Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Lesson List Sidebar */}
-        <aside
-          className={`${
-            mobileListOpen ? 'block' : 'hidden'
-          } lg:block lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2C] p-3 lg:sticky lg:top-20`}
-          aria-label="පාඩම් ලැයිස්තුව"
+      {/* Mark Complete & Navigation */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => onToggleComplete(lesson.id)}
+          className={`inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap ${
+            isCompleted
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
+              : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+          }`}
         >
-          <div className="px-2.5 py-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
-            පාඩම් ලැයිස්තුව ({courseDoneCount}/{course.lessons.length})
-          </div>
-          <nav className="space-y-1">
-            {course.lessons.map((item) => {
-              const active = item.id === lesson.id;
-              const done = progress.completedLessons.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectLesson(item.id);
-                    setMobileListOpen(false);
-                  }}
-                  className={`w-full text-left flex items-start gap-2.5 px-2.5 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70'
-                  }`}
-                >
-                  {done ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  )}
-                  <span className="leading-snug">
-                    <span className="tabular-nums mr-1">{item.number}.</span>
-                    {item.title}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        </aside>
+          <CheckCircle2 className="w-4 h-4" />
+          {isCompleted ? 'සම්පූර්ණයි (අයින් කරන්න)' : 'පාඩම සම්පූර්ණයි'}
+        </button>
 
-        {/* Lesson Content + Playground Split */}
-        <div className="lg:col-span-9 grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* Left Concept Deck */}
-          <article className="xl:col-span-6 space-y-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2C] p-5 sm:p-7">
-            <div>
-              <div className="text-xs text-slate-500 dark:text-slate-400 mb-2 tabular-nums">
-                පාඩම {lesson.number} · මිනිත්තු {lesson.durationMin} · {lesson.xpReward} XP
-              </div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-50 leading-snug mb-3">
-                {lesson.title}
-              </h1>
-              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                {lesson.summary}
-              </p>
-            </div>
+        <div className="flex items-center justify-end gap-3">
+          {prevLesson && (
+            <button
+              type="button"
+              onClick={() => onSelectLesson(prevLesson.id)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              කලින් පාඩම
+            </button>
+          )}
 
-            <div className="space-y-3 text-sm sm:text-[15px] leading-[1.8] text-slate-700 dark:text-slate-200">
-              {lesson.paragraphs.map((p, idx) => (
-                <p key={idx}>{p}</p>
-              ))}
-              {lesson.bullets && (
-                <ul className="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
-                  {lesson.bullets.map((b, idx) => (
-                    <li key={idx}>{b}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {lesson.syntaxNotes && lesson.syntaxNotes.length > 0 && (
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-3">
-                  ප්‍රධාන Syntax සටහන්
-                </h3>
-                <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-lg border border-slate-200 dark:border-slate-800 overflow-hidden">
-                  {lesson.syntaxNotes.map((s, idx) => (
-                    <div key={idx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-3.5 py-2.5 bg-slate-50/70 dark:bg-[#0B1220]/70">
-                      <code className="text-xs font-mono text-sky-700 dark:text-sky-300">{s.code}</code>
-                      <span className="text-xs text-slate-600 dark:text-slate-400">{s.meaning}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {lesson.tip && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/25 p-3.5 text-sm text-amber-900 dark:text-amber-200">
-                <Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{lesson.tip}</span>
-              </div>
-            )}
-
-            {/* Practice Challenge */}
-            <div className="rounded-lg border border-sky-200 dark:border-sky-900/50 bg-sky-50/70 dark:bg-sky-950/25 p-4 space-y-3">
-              <div className="text-xs font-semibold text-sky-700 dark:text-sky-300">ප්‍රායෝගික අභ්‍යාසය</div>
-              <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{lesson.challenge}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowSolution((prev) => !prev)}
-                  className="text-xs font-medium text-sky-700 dark:text-sky-300 hover:underline cursor-pointer"
-                >
-                  {showSolution ? 'උදාහරණ පිළිතුර සඟවන්න' : 'උදාහරණ පිළිතුර බලන්න'}
-                </button>
-                {showSolution && (
-                  <button
-                    type="button"
-                    onClick={() => setEditorCode(lesson.solutionCode)}
-                    className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:underline cursor-pointer"
-                  >
-                    Editor එකට දාන්න
-                  </button>
-                )}
-              </div>
-              {showSolution && (
-                <pre className="font-mono text-xs bg-[#090F1D] text-slate-100 p-3 rounded-lg overflow-x-auto leading-relaxed">
-                  {lesson.solutionCode}
-                </pre>
-              )}
-            </div>
-
-            {/* Interactive Quiz */}
-            <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">පොඩි ප්‍රශ්නයක් (Quiz)</h3>
-                {isQuizAlreadySolved && (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    නිවැරදිව විසඳා ඇත
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">{lesson.quiz.question}</p>
-              <div className="grid gap-2">
-                {lesson.quiz.options.map((opt, idx) => {
-                  const chosen = selectedOption === idx;
-                  const isCorrect = idx === lesson.quiz.answerIndex;
-                  let style =
-                    'border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0B1220] text-slate-800 dark:text-slate-200 hover:border-sky-400';
-                  if (selectedOption !== null) {
-                    if (isCorrect) {
-                      style = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200';
-                    } else if (chosen && !isCorrect) {
-                      style = 'border-rose-500 bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200';
-                    }
-                  }
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleOptionClick(idx)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border text-sm transition-colors flex items-center justify-between gap-2 cursor-pointer ${style}`}
-                    >
-                      <span className="font-mono text-[13px]">{opt}</span>
-                      {selectedOption !== null && isCorrect && (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
-                      )}
-                      {selectedOption !== null && chosen && !isCorrect && (
-                        <XCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0" aria-hidden="true" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {selectedOption !== null && (
-                <p
-                  className={`text-xs sm:text-sm leading-relaxed ${
-                    selectedOption === lesson.quiz.answerIndex
-                      ? 'text-emerald-700 dark:text-emerald-300'
-                      : 'text-rose-700 dark:text-rose-300'
-                  }`}
-                >
-                  {selectedOption === lesson.quiz.answerIndex ? 'නිවැරදියි! ' : 'නැවත උත්සාහ කරන්න. '}
-                  {lesson.quiz.explanation}
-                </p>
-              )}
-            </div>
-
-            {/* Personal Study Notes */}
-            <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-2">
-              <label
-                htmlFor="lesson-note"
-                className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
-              >
-                <NotebookPen className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-                <span>මගේ පෞද්ගලික සටහන් (ස්වයංක්‍රීයව සුරැකේ)</span>
-              </label>
-              <textarea
-                id="lesson-note"
-                value={noteValue}
-                onChange={(e) => onUpdateNote(lesson.id, e.target.value)}
-                rows={2}
-                placeholder="මේ පාඩමෙන් මතක තියාගන්න ඕනේ දේවල් මෙතන ලියන්න..."
-                className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#0B1220] px-3 py-2 text-sm text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:border-sky-500 resize-y"
-              />
-            </div>
-
-            {/* Completion & Navigation Controls */}
-            <div className="pt-5 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => onToggleComplete(lesson)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  isCompleted
-                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-                    : 'bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-950'
-                }`}
-              >
-                <Check className="h-4 w-4" aria-hidden="true" />
-                <span>{isCompleted ? 'සම්පූර්ණයි' : 'ඉවරයි ලකුණු කරන්න'}</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!prevLesson}
-                  onClick={() => prevLesson && onSelectLesson(prevLesson.id)}
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>කලින්</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={!nextLesson}
-                  onClick={() => nextLesson && onSelectLesson(nextLesson.id)}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
-                >
-                  <span>ඊළඟ පාඩම</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </article>
-
-          {/* Right Interactive Stage: Code Editor & Live Runner */}
-          <div className="xl:col-span-6 xl:sticky xl:top-20">
-            <CodePlayground
-              runner={course.runner}
-              code={editorCode}
-              onCodeChange={setEditorCode}
-              initialCode={lesson.starterCode}
-              onReset={() => setEditorCode(lesson.starterCode)}
-              onSaveSnippet={(codeToSave) => onSaveSnippet(`${course.shortName}: ${lesson.title}`, codeToSave)}
-              editorMinHeight="min-h-[280px]"
-              showSqlSchema={course.runner === 'sql'}
-            />
-          </div>
+          {nextLesson ? (
+            <button
+              type="button"
+              onClick={() => onSelectLesson(nextLesson.id)}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold hover:opacity-90 whitespace-nowrap"
+            >
+              ඊළඟ පාඩම
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onGoSimulator}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold whitespace-nowrap"
+            >
+              Demo ට්‍රේඩින් පටන් ගන්න
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
-    </div>
+    </article>
   );
-}
+};

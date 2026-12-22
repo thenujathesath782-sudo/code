@@ -1,6 +1,6 @@
 {
-  "name": "CodeSinhalen",
-  "description": "සිංහලෙන් Python, JavaScript, HTML/CSS, C++ සහ SQL වැනි programming භාෂා මුල සිටම ප්‍රායෝගිකව ඉගෙන ගත හැකි interactive අධ්‍යාපනික app එක.",
+  "name": "TradeSinhalen",
+  "description": "කිසිම දෙයක් නොදන්නා කෙනෙකුට වුවද මුල සිටම සරල සිංහලෙන් Trading, Candlestick Charts, Technical Analysis, Risk Management සහ Demo Practice ඉගෙන ගත හැකි interactive අධ්‍යාපනික app එක.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

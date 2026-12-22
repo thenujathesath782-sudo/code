@@ -1,126 +1,115 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AppView } from '../types';
 
-interface HeaderProps {
+interface Props {
   activeView: AppView;
   onNavigate: (view: AppView) => void;
   onStartLearning: () => void;
-  hasProgress: boolean;
 }
 
-const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
+const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: 'home', label: 'මුල් පිටුව' },
-  { id: 'courses', label: 'පාඨමාලා' },
-  { id: 'playground', label: 'Playground' },
-  { id: 'progress', label: 'ප්‍රගතිය' },
+  { id: 'lessons', label: 'පාඩම්' },
+  { id: 'simulator', label: 'Demo ට්‍රේඩින්' },
+  { id: 'calculators', label: 'කැල්කියුලේටර්' },
+  { id: 'glossary', label: 'ශබ්දකෝෂය' },
 ];
 
-export function Header({ activeView, onNavigate, onStartLearning, hasProgress }: HeaderProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+export const Header: React.FC<Props> = ({ activeView, onNavigate, onStartLearning }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const isNavActive = (id: AppView) =>
+    id === activeView || (id === 'lessons' && activeView === 'lesson');
 
   const handleNav = (view: AppView) => {
-    setMobileOpen(false);
+    setMenuOpen(false);
     onNavigate(view);
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-[#0B1220]/90 backdrop-blur-md">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800/90 bg-white/95 dark:bg-[#090F1D]/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-500 rounded-sm"
-          style={{ fontFamily: "'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif" }}
+          className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
         >
-          CodeSinhalen
+          TradeSinhalen
         </button>
 
-        {/* Zone 2: 4 single-line text navigation links */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="ප්‍රධාන මෙනුව">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id || (activeView === 'lesson' && item.id === 'courses');
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`relative py-1 text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-500 rounded-sm ${
-                  isActive
-                    ? 'text-sky-600 dark:text-sky-400'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                }`}
-              >
-                {item.label}
-                {isActive && (
-                  <span
-                    className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-sky-600 dark:bg-sky-400"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
+        {/* Zone 2: 5 concise single-line nav links */}
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNav(item.id)}
+              className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
+                isNavActive(item.id)
+                  ? 'border-emerald-500 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
+        {/* Zone 3: 1 primary action + mobile drawer trigger */}
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
-              setMobileOpen(false);
+              setMenuOpen(false);
               onStartLearning();
             }}
-            className="hidden sm:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold rounded-lg bg-sky-600 hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+            className="hidden sm:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-colors whitespace-nowrap shrink-0"
           >
-            {hasProgress ? 'ඉගෙනුම කරගෙන යන්න' : 'ඉගෙනුම අරඹන්න'}
+            ඉගෙන ගන්න
           </button>
 
           <button
             type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label={mobileOpen ? 'මෙනුව වසන්න' : 'මෙනුව විවෘත කරන්න'}
-            aria-expanded={mobileOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Toggle navigation menu"
+            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Dropdown Navigation */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B1220] px-4 py-3 space-y-1">
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id || (activeView === 'lesson' && item.id === 'courses');
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNav(item.id)}
-                className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#090F1D] px-5 py-4 space-y-1">
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleNav(item.id)}
+              className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                isNavActive(item.id)
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
           <button
             type="button"
             onClick={() => {
-              setMobileOpen(false);
+              setMenuOpen(false);
               onStartLearning();
             }}
-            className="w-full mt-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-sky-600 dark:bg-sky-500 text-white dark:text-slate-950 cursor-pointer"
+            className="w-full mt-2 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold"
           >
-            {hasProgress ? 'ඉගෙනුම කරගෙන යන්න' : 'ඉගෙනුම අරඹන්න'}
+            ඉගෙන ගන්න
           </button>
         </div>
       )}
     </header>
   );
-}
+};

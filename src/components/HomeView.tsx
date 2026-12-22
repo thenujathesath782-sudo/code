@@ -1,242 +1,268 @@
-import { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, Play, Terminal } from 'lucide-react';
-import { COURSES, HERO_IMAGE, getTotalLessonsCount } from '../data/courses';
-import { AppView, Course, UserProgress } from '../types';
+import React from 'react';
+import { ArrowRight, BookOpen, Calculator, LineChart } from 'lucide-react';
+import { MODULES, ALL_LESSONS } from '../data/curriculum';
+import { ProgressState } from '../types';
 import { SafeImage } from './SafeImage';
-import { CodePlayground } from './CodePlayground';
 
-interface HomeViewProps {
-  progress: UserProgress;
-  onOpenCourse: (courseId: string) => void;
-  onNavigate: (view: AppView) => void;
+import heroImg from '../assets/images/hero_trading_desk_1797981676114.jpg';
+import globalMarketsImg from '../assets/images/stage_global_markets_1797981678193.jpg';
+import candlesImg from '../assets/images/stage_charts_candles_1797981677151.jpg';
+import riskBalanceImg from '../assets/images/stage_risk_balance_1797981678062.jpg';
+
+interface Props {
+  progress: ProgressState;
   onStartLearning: () => void;
+  onOpenLessons: () => void;
+  onOpenSimulator: () => void;
+  onOpenCalculators: () => void;
+  onOpenGlossary: () => void;
 }
 
-const QUICK_TRY_STARTER = `# මේක දැන්ම වෙනස් කරලා Run කරන්න!
-name = "ලංකාවේ අලුත් Coder"
-languages = ["Python", "JavaScript", "HTML & CSS", "C++", "SQL"]
-
-print(f"ආයුබෝවන් {name}!")
-print(f"ඔබට සිංහලෙන් ඉගෙන ගත හැකි භාෂා {len(languages)}ක් තියෙනවා:")
-for lang in languages:
-    print("-", lang)`;
-
-export function HomeView({ progress, onOpenCourse, onNavigate, onStartLearning }: HomeViewProps) {
-  const [tryCode, setTryCode] = useState(QUICK_TRY_STARTER);
-  const totalLessons = getTotalLessonsCount();
+export const HomeView: React.FC<Props> = ({
+  progress,
+  onStartLearning,
+  onOpenLessons,
+  onOpenSimulator,
+  onOpenCalculators,
+  onOpenGlossary,
+}) => {
   const completedCount = progress.completedLessons.length;
-  const overallPct = totalLessons ? Math.round((completedCount / totalLessons) * 100) : 0;
+  const hasProgress = completedCount > 0;
 
   return (
-    <div className="space-y-16 sm:space-y-20 pb-20">
-      {/* Hero Split Section */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 pt-8 sm:pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center">
-            <p className="text-xs sm:text-sm font-medium text-sky-600 dark:text-sky-400 mb-3">
-              සිංහලෙන් ප්‍රායෝගික ක්‍රමලේඛන අධ්‍යාපනය
+    <div className="space-y-16 sm:space-y-24 pb-16">
+      {/* Hero Split */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
+            <p className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              කිසිම දෙයක් නොදන්නා අයටත් · සරල සිංහලෙන් · 100% නොමිලේ
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-[1.28] text-slate-900 dark:text-slate-50 mb-5">
-              මුල ඉඳලම සිංහලෙන් Programming ඉගෙන ගන්න
+            <h1 className="text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white leading-[1.2] tracking-tight">
+              මුල සිටම Trading සරලව සිංහලෙන් ඉගෙන ගන්න
             </h1>
-            <p className="text-base leading-[1.75] text-slate-600 dark:text-slate-300 max-w-[60ch] mb-8">
-              Python, JavaScript, HTML &amp; CSS, C++ සහ SQL වැනි භාෂා සරල සිංහල පැහැදිලි කිරීම්,
-              සජීවී code editor සහ ප්‍රායෝගික quiz සමඟ පියවරෙන් පියවර ප්‍රගුණ කරන්න.
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+              ට්‍රේඩින් කියන්නේ මොකක්ද කියලාවත් දන්නේ නැද්ද? කිසිම බයක් නෑ — Forex, Gold, Crypto, Candlestick Charts, Risk Management සහ Demo Practice හැමදේම පියවරෙන් පියවර තේරුම් ගන්න.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={onStartLearning}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-sky-600 hover:bg-sky-500 dark:bg-sky-500 dark:hover:bg-sky-400 text-white dark:text-slate-950 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors whitespace-nowrap"
               >
-                <span>{completedCount > 0 ? 'ඊළඟ පාඩම අරඹන්න' : 'Python මුල සිට අරඹන්න'}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                {hasProgress ? 'පාඩම් ඉදිරියට යන්න' : 'මුල ඉඳලම පටන් ගන්න'}
+                <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('playground')}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
+                onClick={onOpenSimulator}
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition-colors whitespace-nowrap"
               >
-                <Terminal className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-                <span>Playground එකට යන්න</span>
+                Demo ප්‍රැක්ටිස් කරන්න
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative h-full min-h-[260px] sm:min-h-[340px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
+            <div className="h-full min-h-[260px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900">
               <SafeImage
-                src={HERO_IMAGE}
-                alt="CodeSinhalen ක්‍රමලේඛන ඉගෙනුම් මේසය"
-                fallbackLabel="CodeSinhalen Studio"
+                src={heroImg}
+                alt="සන්සුන් නවීන ට්‍රේඩින් මේසයක් සහ Candlestick ප්‍රස්ථාරයක්"
                 className="w-full h-full object-cover"
+                fallbackTitle="TradeSinhalen"
               />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent"
-                aria-hidden="true"
-              />
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 text-xs text-slate-100">
-                <span>පාඨමාලා {COURSES.length} · සම්පූර්ණ පාඩම් {totalLessons}</span>
-                <span className="tabular-nums">සිංහල මාධ්‍යයෙන්</span>
-              </div>
             </div>
           </div>
         </div>
 
-        {/* Full-width 4-column summary strip */}
-        <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 border-y border-slate-200 dark:border-slate-800 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-slate-800">
-          <div className="py-5 pr-4 lg:px-6 lg:first:pl-0">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{COURSES.length}</div>
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">ප්‍රධාන භාෂා පාඨමාලා</div>
+        {/* Clean 4-column unboxed metrics strip */}
+        <div className="mt-10 pt-8 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div>
+            <p className="text-2xl sm:text-3xl font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+              07
+            </p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">පියවරෙන් පියවර අදියර</p>
           </div>
-          <div className="py-5 pl-4 lg:px-6">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-              {completedCount} / {totalLessons}
-            </div>
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">සම්පූර්ණ කළ පාඩම් ({overallPct}%)</div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+              {ALL_LESSONS.length}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">සම්පූර්ණ සිංහල පාඩම්</p>
           </div>
-          <div className="py-5 pr-4 lg:px-6">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{progress.xp} XP</div>
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">ඔබ උපයාගත් ලකුණු</div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-mono tabular-nums font-bold text-emerald-600 dark:text-emerald-400">
+              $10,000
+            </p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">ව්‍යාජ Demo පුහුණු මුදල</p>
           </div>
-          <div className="py-5 pl-4 lg:px-6 lg:last:pr-0">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-              {progress.streakDays} දින
-            </div>
-            <div className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">අඛණ්ඩ ඉගෙනුම් දින</div>
+          <div>
+            <p className="text-2xl sm:text-3xl font-mono tabular-nums font-bold text-slate-900 dark:text-white">
+              {completedCount}/{ALL_LESSONS.length}
+            </p>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">ඔබ අවසන් කළ පාඩම්</p>
           </div>
         </div>
       </section>
 
-      {/* Course Tracks Grid */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+      {/* 3 Core Learning Pillars */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 space-y-8">
+        <div className="max-w-2xl space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+            එකම තැනකින් සියල්ල ප්‍රායෝගිකව ඉගෙනගන්න
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+            වීඩියෝ පැය ගණන් නොබලා, සරල උදාහරණ සහ සජීවී පුහුණු මෙවලම් වලින් ඔබේ වේගයට ඉගෙනගන්න.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <button
+            type="button"
+            onClick={onOpenLessons}
+            className="group text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] overflow-hidden hover:border-emerald-500/50 transition-colors flex flex-col"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
+              <SafeImage
+                src={globalMarketsImg}
+                alt="ගෝලීය මූල්‍ය වෙළඳපොළ"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                fallbackTitle="මූලික පාඩම්"
+              />
+            </div>
+            <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  පාඩම් මාලාව
+                </p>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">මුල සිටම සරල සිංහලෙන්</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Trading, Broker, Pip, Lot Size, Candles, Indicators සහ Psychology හැමදේම එදිනෙදා උදාහරණ එක්ක.
+                </p>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSimulator}
+            className="group text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] overflow-hidden hover:border-emerald-500/50 transition-colors flex flex-col"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
+              <SafeImage
+                src={candlesImg}
+                alt="Candlestick ප්‍රස්ථාර පුහුණුව"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                fallbackTitle="Demo ට්‍රේඩින්"
+              />
+            </div>
+            <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 dark:text-sky-400">
+                  <LineChart className="w-3.5 h-3.5" />
+                  Demo සිමියුලේටරය
+                </p>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">බය නැතුව ප්‍රැක්ටිස් කරන්න</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  EUR/USD, Gold, Bitcoin වල ව්‍යාජ $10,000කින් Buy/Sell, Stop Loss සහ Take Profit අත්හදා බලන්න.
+                </p>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCalculators}
+            className="group text-left rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111B2E] overflow-hidden hover:border-emerald-500/50 transition-colors flex flex-col"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
+              <SafeImage
+                src={riskBalanceImg}
+                alt="අවදානම් කළමනාකරණය"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                fallbackTitle="කැල්කියුලේටර්"
+              />
+            </div>
+            <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
+              <div className="space-y-1.5">
+                <p className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 dark:text-amber-400">
+                  <Calculator className="w-3.5 h-3.5" />
+                  Risk කැල්කියුලේටර්
+                </p>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">ගිණුම ආරක්ෂා කරගන්න</h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  නිවැරදි Lot Size, Risk-to-Reward අනුපාතය සහ පාඩු පෙළකින් ගිණුම රැකගන්නා හැටි ගණනය කරන්න.
+                </p>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      {/* 7-Stage Roadmap List */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
-              ඉගෙන ගැනීමට භාෂාවක් තෝරන්න
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+              ඔබේ ඉගෙනීමේ ගමන් මග (අදියර 7)
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5">
-              සෑම පාඨමාලාවකම සිංහල පැහැදිලි කිරීම්, code editor සහ quiz ඇතුළත් වේ.
+            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              බිංදුවෙන් පටන් අරන් සම්පූර්ණ Trading Plan එකක් හදාගන්නා තෙක්.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('courses')}
-            className="text-sm font-medium text-sky-600 dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            onClick={onOpenGlossary}
+            className="text-sm font-medium text-emerald-600 dark:text-emerald-400 hover:underline self-start sm:self-auto whitespace-nowrap"
           >
-            <span>සියලු පාඨමාලා බලන්න</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Trading ශබ්දකෝෂය බලන්න →
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {COURSES.map((course: Course) => {
-            const total = course.lessons.length;
-            const done = course.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
-            const pct = total ? Math.round((done / total) * 100) : 0;
+        <div className="divide-y divide-slate-200 dark:divide-slate-800">
+          {MODULES.map((m) => {
+            const count = ALL_LESSONS.filter((l) => l.moduleId === m.id).length;
             return (
-              <button
-                key={course.id}
-                type="button"
-                onClick={() => onOpenCourse(course.id)}
-                className="group text-left flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2C] overflow-hidden hover:border-sky-500/70 dark:hover:border-sky-400/70 transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500"
+              <div
+                key={m.id}
+                className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
-                <div className="aspect-[4/3] w-full overflow-hidden bg-slate-900">
-                  <SafeImage
-                    src={course.image}
-                    alt={course.imageAlt}
-                    fallbackLabel={course.shortName}
-                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
-                </div>
-                <div className="flex-1 flex flex-col p-5">
-                  <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2">
-                    <span>{course.levelLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">පාඩම් {total}</span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-50 mb-2">
-                    {course.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400 flex-1 mb-5">
-                    {course.description}
-                  </p>
-                  <div className="space-y-2 mt-auto">
-                    <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-sky-600 dark:bg-sky-400 transition-all duration-300"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                      <span>සම්පූර්ණයි {done} / {total}</span>
-                      <span className="font-medium text-sky-600 dark:text-sky-400">
-                        {done > 0 ? 'කරගෙන යන්න' : 'ආරම්භ කරන්න'}
-                      </span>
-                    </div>
+                <div className="flex items-start gap-4">
+                  <span className="font-mono tabular-nums text-sm font-semibold text-emerald-600 dark:text-emerald-400 pt-0.5 shrink-0">
+                    {m.number}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                      {m.title}{' '}
+                      <span className="text-xs font-normal text-slate-500 dark:text-slate-400">· {m.englishSubtitle}</span>
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5 max-w-2xl leading-relaxed">
+                      {m.description}
+                    </p>
                   </div>
                 </div>
-              </button>
+                <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 sm:text-right shrink-0 pl-8 sm:pl-0">
+                  පාඩම් {count} · {m.levelLabel}
+                </span>
+              </div>
             );
           })}
         </div>
       </section>
 
-      {/* Quick Try Live Python Sandbox */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-5 space-y-5">
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
-              කිසිවක් install නොකර දැන්ම try කරන්න
-            </h2>
-            <p className="text-sm sm:text-base leading-[1.75] text-slate-600 dark:text-slate-300">
-              පරිගණකයේ හෝ දුරකථනයේ browser එක ඇතුළෙම code ලියලා ප්‍රතිඵලය ක්ෂණිකව බලන්න පුළුවන්.
-              දකුණු පැත්තේ Python code එකේ ඔබේ නම දාලා "Run කරන්න" ඔබන්න.
-            </p>
-            <div className="space-y-4 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="flex items-start gap-3">
-                <BookOpen className="h-5 w-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">01. සරල සිංහලෙන් පාඩම්</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                    සංකීර්ණ ඉංග්‍රීසි පැහැදිලි කිරීම් වෙනුවට පැහැදිලි සිංහල උදාහරණ.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Play className="h-5 w-5 text-sky-600 dark:text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">02. එතනම Run කරලා බලන්න</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                    Python, JavaScript, HTML/CSS, C++ සහ SQL සියල්ල built-in editor එකේ.
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">03. Quiz සහ ප්‍රගති සටහන්</h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                    ඔබේ XP, සම්පූර්ණ කළ පාඩම් සහ පෞද්ගලික සටහන් ස්වයංක්‍රීයව සුරැකේ.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <CodePlayground
-              runner="python"
-              code={tryCode}
-              onCodeChange={setTryCode}
-              initialCode={QUICK_TRY_STARTER}
-              onReset={() => setTryCode(QUICK_TRY_STARTER)}
-              editorMinHeight="min-h-[210px]"
-            />
-          </div>
+      {/* Honest Educational Disclaimer */}
+      <section className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0D1628] p-5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed space-y-2">
+          <p>
+            <strong className="text-slate-900 dark:text-slate-200 font-semibold">වැදගත් දැනුම්දීම: </strong>
+            මෙම app එක සම්පූර්ණයෙන්ම අධ්‍යාපනික අරමුණු සහ පුහුණුව (Paper Trading Practice) සඳහා පමණක් නිර්මාණය කර ඇත. මෙහි කිසිවක් මූල්‍ය උපදෙස් (Financial Advice) නොවේ. කවදාවත් නැති වුණොත් ඔබේ ජීවිතයට බලපාන මුදල් වලින් හෝ ණය වී Trading නොකරන්න.
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-500 pt-1">
+            නිර්මාණය: <span className="font-medium text-slate-700 dark:text-slate-300">තෙනුජ තෙසත් ඒකනායක පොල්කොටුවේ වලව්වේ</span>
+          </p>
         </div>
       </section>
     </div>
   );
-}
+};

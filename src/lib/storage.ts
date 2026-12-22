@@ -1,79 +1,83 @@
-import { UserProgress } from '../types';
+import { DemoAccountState, ProgressState, ThemeMode } from '../types';
 
-const STORAGE_KEY = 'codesinhalen_state_v2';
+const PROGRESS_KEY = 'tradesinhalen_progress_v1';
+const DEMO_KEY = 'tradesinhalen_demo_v1';
+const THEME_KEY = 'tradesinhalen_theme_v1';
 
-function getTodayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+export const DEFAULT_PROGRESS: ProgressState = {
+  completedLessons: [],
+  quizScores: {},
+  lastLessonId: null,
+};
 
-function getYesterdayIso(): string {
-  const d = new Date();
-  d.setDate(d.getDate() - 1);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
+export const DEFAULT_DEMO_ACCOUNT: DemoAccountState = {
+  balance: 10000,
+  initialBalance: 10000,
+  positions: [],
+  history: [],
+};
 
-export function createDefaultProgress(): UserProgress {
-  return {
-    completedLessons: [],
-    solvedQuizzes: [],
-    bookmarkedLessons: [],
-    notes: {},
-    xp: 0,
-    streakDays: 0,
-    lastActiveDate: '',
-    lastVisited: null,
-    snippets: [],
-    theme: 'dark',
-  };
-}
-
-export function loadProgress(): UserProgress {
+export function loadProgress(): ProgressState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultProgress();
-    const parsed = JSON.parse(raw) as Partial<UserProgress>;
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return DEFAULT_PROGRESS;
+    const parsed = JSON.parse(raw) as Partial<ProgressState>;
     return {
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
-      solvedQuizzes: Array.isArray(parsed.solvedQuizzes) ? parsed.solvedQuizzes : [],
-      bookmarkedLessons: Array.isArray(parsed.bookmarkedLessons) ? parsed.bookmarkedLessons : [],
-      notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
-      xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) ? parsed.xp : 0,
-      streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
-      lastActiveDate: typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : '',
-      lastVisited:
-        parsed.lastVisited && typeof parsed.lastVisited.courseId === 'string' && typeof parsed.lastVisited.lessonId === 'string'
-          ? parsed.lastVisited
-          : null,
-      snippets: Array.isArray(parsed.snippets) ? parsed.snippets : [],
-      theme: parsed.theme === 'light' ? 'light' : 'dark',
+      quizScores: parsed.quizScores && typeof parsed.quizScores === 'object' ? parsed.quizScores : {},
+      lastLessonId: typeof parsed.lastLessonId === 'string' ? parsed.lastLessonId : null,
     };
   } catch {
-    return createDefaultProgress();
+    return DEFAULT_PROGRESS;
   }
 }
 
-export function saveProgress(progress: UserProgress): void {
+export function saveProgress(state: ProgressState): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(state));
   } catch {
-    // Ignore storage quota or private mode errors gracefully
+    // Ignore storage quota errors
   }
 }
 
-export function bumpStreak(progress: UserProgress): { streakDays: number; lastActiveDate: string } {
-  const today = getTodayIso();
-  if (progress.lastActiveDate === today) {
-    return { streakDays: Math.max(1, progress.streakDays), lastActiveDate: today };
+export function loadDemoAccount(): DemoAccountState {
+  try {
+    const raw = localStorage.getItem(DEMO_KEY);
+    if (!raw) return DEFAULT_DEMO_ACCOUNT;
+    const parsed = JSON.parse(raw) as Partial<DemoAccountState>;
+    return {
+      balance: typeof parsed.balance === 'number' && Number.isFinite(parsed.balance) ? parsed.balance : 10000,
+      initialBalance: typeof parsed.initialBalance === 'number' ? parsed.initialBalance : 10000,
+      positions: Array.isArray(parsed.positions) ? parsed.positions : [],
+      history: Array.isArray(parsed.history) ? parsed.history : [],
+    };
+  } catch {
+    return DEFAULT_DEMO_ACCOUNT;
   }
-  if (progress.lastActiveDate === getYesterdayIso()) {
-    return { streakDays: progress.streakDays + 1, lastActiveDate: today };
+}
+
+export function saveDemoAccount(state: DemoAccountState): void {
+  try {
+    localStorage.setItem(DEMO_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
   }
-  return { streakDays: 1, lastActiveDate: today };
+}
+
+export function loadTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return 'dark';
+  } catch {
+    return 'dark';
+  }
+}
+
+export function saveTheme(theme: ThemeMode): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Ignore storage errors
+  }
 }
